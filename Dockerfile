@@ -1,4 +1,4 @@
-FROM php:8.2-cli
+FROM php:8.4-cli
 
 RUN apt-get update && apt-get install -y \
     unzip \
@@ -7,7 +7,7 @@ RUN apt-get update && apt-get install -y \
     libsqlite3-dev \
     sqlite3 \
     zip \
-    && docker-php-ext-install pdo pdo_sqlite
+    && docker-php-ext-install pdo_sqlite
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
