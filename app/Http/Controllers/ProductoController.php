@@ -12,7 +12,8 @@ class ProductoController extends Controller
      */
     public function index()
     {
-        return Producto::all();
+        $productos = Producto::all();
+        return view('productos.index', compact('productos'));
     }
 
     /**
@@ -38,7 +39,8 @@ class ProductoController extends Controller
 
         Producto::create($request->all());
 
-        return redirect()->back()->with('success', 'Producto creado correctamente');
+        return redirect()->route('productos.index')
+            ->with('success', 'Producto creado correctamente');
     }
 
     /**
@@ -46,7 +48,8 @@ class ProductoController extends Controller
      */
     public function show($id)
     {
-        return Producto::findOrFail($id);
+        $producto = Producto::findOrFail($id);
+        return view('productos.show', compact('producto'));
     }
 
     /**
@@ -55,7 +58,6 @@ class ProductoController extends Controller
     public function edit($id)
     {
         $producto = Producto::findOrFail($id);
-
         return view('productos.edit', compact('producto'));
     }
 
@@ -73,10 +75,10 @@ class ProductoController extends Controller
         ]);
 
         $producto = Producto::findOrFail($id);
-
         $producto->update($request->all());
 
-        return redirect()->back()->with('success', 'Producto actualizado correctamente');
+        return redirect()->route('productos.index')
+            ->with('success', 'Producto actualizado correctamente');
     }
 
     /**
@@ -85,9 +87,9 @@ class ProductoController extends Controller
     public function destroy($id)
     {
         $producto = Producto::findOrFail($id);
-
         $producto->delete();
 
-        return redirect()->back()->with('success', 'Producto eliminado correctamente');
+        return redirect()->route('productos.index')
+            ->with('success', 'Producto eliminado correctamente');
     }
 }

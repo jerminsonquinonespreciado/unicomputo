@@ -13,6 +13,12 @@
 
     <h1 class="mb-4">Gestión de Productos</h1>
 
+    @if(session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
     <a href="{{ route('productos.create') }}" class="btn btn-primary mb-3">
         Nuevo Producto
     </a>
@@ -31,9 +37,7 @@
         </thead>
 
         <tbody>
-
-        @foreach($productos as $producto)
-
+        @forelse($productos as $producto)
             <tr>
                 <td>{{ $producto->id }}</td>
                 <td>{{ $producto->codigo }}</td>
@@ -41,34 +45,26 @@
                 <td>${{ $producto->precio }}</td>
                 <td>{{ $producto->cantidad }}</td>
                 <td>{{ $producto->categoria }}</td>
-
                 <td>
-
-                    <a href="{{ route('productos.edit', $producto->id) }}"
-                       class="btn btn-warning btn-sm">
+                    <a href="{{ route('productos.edit', $producto->id) }}" class="btn btn-warning btn-sm">
                         Editar
                     </a>
 
-                    <form action="{{ route('productos.destroy', $producto->id) }}"
-                          method="POST"
-                          style="display:inline">
-
+                    <form action="{{ route('productos.destroy', $producto->id) }}" method="POST" style="display:inline">
                         @csrf
                         @method('DELETE')
-
-                        <button class="btn btn-danger btn-sm">
+                        <button class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que deseas eliminar este producto?')">
                             Eliminar
                         </button>
-
                     </form>
-
                 </td>
             </tr>
-
-        @endforeach
-
+        @empty
+            <tr>
+                <td colspan="7" class="text-center">No hay productos registrados</td>
+            </tr>
+        @endforelse
         </tbody>
-
     </table>
 
 </div>
