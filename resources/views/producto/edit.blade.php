@@ -1,84 +1,35 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Producto</title>
+FROM php:8.2-cli
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
+# Instalar dependencias del sistema
+RUN apt-get update && apt-get install -y \
+    unzip \
+    git \
+    curl \
+    libsqlite3-dev \
+    sqlite3 \
+    zip \
+    && docker-php-ext-install pdo pdo_sqlite
 
-<div class="container mt-5">
+# Instalar Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-    <h1 class="mb-4">Editar Producto</h1>
+# Crear carpeta de trabajo
+WORKDIR /var/www
 
-    <form action="{{ route('productos.update', $producto->id) }}" method="POST">
+# Copiar archivos del proyecto
+COPY . .
 
-        @csrf
-        @method('PUT')
+# Instalar dependencias de Laravel
+RUN composer install --no-dev --optimize-autoloader
 
-        <div class="mb-3">
-            <label class="form-label">Código</label>
-            <input
-                type="text"
-                name="codigo"
-                class="form-control"
-                value="{{ $producto->codigo }}"
-                required>
-        </div>
+# Crear base de datos SQLite si no existe
+RUN mkdir -p database && touch database/database.sqlite
 
-        <div class="mb-3">
-            <label class="form-label">Nombre</label>
-            <input
-                type="text"
-                name="nombre"
-                class="form-control"
-                value="{{ $producto->nombre }}"
-                required>
-        </div>
+# Dar permisos
+RUN chmod -R 775 storage bootstrap/cache database
 
-        <div class="mb-3">
-            <label class="form-label">Precio</label>
-            <input
-                type="number"
-                name="precio"
-                class="form-control"
-                value="{{ $producto->precio }}"
-                required>
-        </div>
+# Exponer puerto
+EXPOSE 10000
 
-        <div class="mb-3">
-            <label class="form-label">Cantidad</label>
-            <input
-                type="number"
-                name="cantidad"
-                class="form-control"
-                value="{{ $producto->cantidad }}"
-                required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Categoría</label>
-            <input
-                type="text"
-                name="categoria"
-                class="form-control"
-                value="{{ $producto->categoria }}"
-                required>
-        </div>
-
-        <button type="submit" class="btn btn-warning">
-            Actualizar Producto
-        </button>
-
-        <a href="{{ route('productos.index') }}" class="btn btn-secondary">
-            Volver
-        </a>
-
-    </form>
-
-</div>
-
-</body>
-</html>
+# Comando de inicio
+CMD php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=10000
