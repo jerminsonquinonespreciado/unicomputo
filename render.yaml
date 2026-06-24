@@ -1,5 +1,6 @@
 services:
   - type: web
-    name: unicomaputo
+    name: unicomputo
     env: docker
     plan: free
+    autoDeploy: true
